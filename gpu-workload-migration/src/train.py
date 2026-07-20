@@ -17,16 +17,9 @@ OUTPUT_DIR = PROJECT_ROOT / "outputs"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # ------------------------------------------------------------------
-# Device Configuration
+# Device Configuration (Legacy CPU Project)
 # ------------------------------------------------------------------
-# Legacy project always runs on CPU.
-# This will change during GPU migration.
 device = torch.device("cpu")
-
-print("=" * 60)
-print("Legacy CPU Training")
-print("=" * 60)
-print(f"Using Device : {device}")
 
 # ------------------------------------------------------------------
 # Load Dataset
@@ -39,21 +32,39 @@ train_loader, test_loader = get_dataloaders()
 model = SimpleCNN().to(device)
 
 criterion = nn.CrossEntropyLoss()
-
-optimizer = optim.Adam(
-    model.parameters(),
-    lr=0.001
-)
+optimizer = optim.Adam(model.parameters(), lr=0.001)
 
 epochs = 5
 
-print(f"Epochs      : {epochs}")
-print(f"Batch Size  : {train_loader.batch_size}")
+# ------------------------------------------------------------------
+# Model Information
+# ------------------------------------------------------------------
+total_params = sum(p.numel() for p in model.parameters())
+trainable_params = sum(
+    p.numel() for p in model.parameters() if p.requires_grad
+)
 
+# ------------------------------------------------------------------
+# Print Training Configuration
+# ------------------------------------------------------------------
+print("=" * 60)
+print("           Legacy CPU Training")
+print("=" * 60)
+print(f"{'Dataset':<20}: CIFAR-10")
+print(f"{'Train Images':<20}: {len(train_loader.dataset):,}")
+print(f"{'Test Images':<20}: {len(test_loader.dataset):,}")
+print(f"{'Classes':<20}: 10")
+print(f"{'Image Size':<20}: 32 x 32 x 3")
+print(f"{'Model':<20}: SimpleCNN")
+print(f"{'Total Parameters':<20}: {total_params:,}")
+print(f"{'Trainable Params':<20}: {trainable_params:,}")
+print(f"{'Device':<20}: {device}")
+print(f"{'Epochs':<20}: {epochs}")
+print(f"{'Batch Size':<20}: {train_loader.batch_size}")
 print("=" * 60)
 
 # ------------------------------------------------------------------
-# Start Training
+# Training
 # ------------------------------------------------------------------
 start = time.time()
 
@@ -83,13 +94,16 @@ for epoch in range(epochs):
     avg_loss = running_loss / len(train_loader)
 
     print(
-        f"Epoch {epoch + 1}/{epochs} | Loss: {avg_loss:.4f}"
+        f"Epoch [{epoch + 1}/{epochs}] "
+        f"Loss: {avg_loss:.4f}"
     )
 
 end = time.time()
 
+training_time = end - start
+
 print("=" * 60)
-print(f"Training Time : {end - start:.2f} seconds")
+print(f"{'Training Time':<20}: {training_time:.2f} seconds")
 print("=" * 60)
 
 # ------------------------------------------------------------------
@@ -100,3 +114,4 @@ model_path = OUTPUT_DIR / "cnn_cpu.pth"
 torch.save(model.state_dict(), model_path)
 
 print(f"Model saved to: {model_path}")
+print("=" * 60)
