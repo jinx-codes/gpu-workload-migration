@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual Environment
+venv/
+.env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# PyTorch
+*.pth
+
+# Dataset
+data/
+
+# Outputs
+outputs/
+
+# VSCode
+.vscode/
+
+# Mac
+.DS_Store
