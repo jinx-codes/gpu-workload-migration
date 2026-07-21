@@ -1,38 +1,46 @@
+import os
 from pathlib import Path
-import torch
 
+import torch
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
+# ------------------------------------------------------------
+# Configuration
+# ------------------------------------------------------------
 BATCH_SIZE = 256
 
-# Get the project root directory
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# Default Domino Dataset Location
+DEFAULT_DATASET_PATH = "/mnt/data/GPU_Migration_Images"
 
-# Data directory
-DATA_DIR = PROJECT_ROOT / "data"
+# Allow overriding using environment variable
+DATA_DIR = Path(
+    os.getenv("DATASET_PATH", DEFAULT_DATASET_PATH)
+)
 
-# Create the directory if it doesn't exist
-DATA_DIR.mkdir(parents=True, exist_ok=True)
+print(f"\nDataset Location     : {DATA_DIR}")
 
-# Image transformations
+# ------------------------------------------------------------
+# Image Transformations
+# ------------------------------------------------------------
 transform = transforms.Compose([
     transforms.ToTensor()
 ])
 
 
 def get_dataloaders():
+
     train_dataset = datasets.CIFAR10(
         root=str(DATA_DIR),
         train=True,
-        download=True,
+        download=False,
         transform=transform
     )
 
     test_dataset = datasets.CIFAR10(
         root=str(DATA_DIR),
         train=False,
-        download=True,
+        download=False,
         transform=transform
     )
 
